@@ -1,0 +1,24 @@
+metadata:
+    name: Test Start World
+    author: system
+    date: 11/13/25
+    description: to test basic world yaml file loading
+    startX: 100
+    startY: 100
+
+obstacles:
+  - type: PLATFORM
+    x: 0
+    y: 550
+    w: 1280
+    h: 50
+  - type: BLOCK
+    x: 200
+    y: 400
+    w: 100
+    h: 100
+  - type: SPIKE
+    x: 500
+    y: 500
+    w: 50
+    h: 50

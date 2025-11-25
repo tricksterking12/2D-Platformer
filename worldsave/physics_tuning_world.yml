@@ -1,0 +1,38 @@
+metadata:
+  name: Physics Tuning World
+  author: Agent
+  date: 2025-11-21
+  description: World for tuning gravity, jumping, and horizontal movement constants.
+  # Player starts at the ground level, left side of the screen
+  startX: -90
+  startY: -45
+
+obstacles:
+  # 1. Ground Platform (Across the entire bottom)
+  - type: PLATFORM
+    x: -100
+    y: -50
+    w: 200
+    h: 5 # Total height of world is 100, so this block is from y=-50 to y=-45
+
+  # 2. Test Platform (To test jumping/landing)
+  - type: PLATFORM
+    x: 10
+    y: 0
+    w: 50
+    h: 5
+  
+  # 3. High Wall (To test collision resolution and max jump height)
+  - type: PLATFORM
+    x: -30
+    y: -45
+    w: 5
+    h: 40
+
+hazards:
+  # 4. Spike Pit (To test hazard collision)
+  - type: SPIKE
+    x: 70
+    y: -45
+    w: 20
+    h: 5

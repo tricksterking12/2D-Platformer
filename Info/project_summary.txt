@@ -1,0 +1,52 @@
+# Project: 2D Java Platformer - Session Summary
+
+This document summarizes the development progress, bug fixes, and architectural decisions made during our session.
+
+## Initial State
+The project started with a basic structure that could load a world file from the console and draw obstacles, but the player character was not visible. The primary goal was to diagnose the visibility issue and then build out core gameplay features.
+
+## Key Accomplishments & Bug Fixes
+
+1.  **Player Visibility Resolved:**
+    *   **Problem:** The player was not appearing on screen.
+    *   **Investigation:** We determined the `Player` object was being created and its `draw()` method was called, but the drawing color was never explicitly set. It was inheriting the `darkGray` color from the obstacle outlines, but a deeper issue was still at play.
+    *   **Resolution:** We fixed the `Player.draw()` method to always call `StdDraw.setPenColor()` before drawing, which solved the visibility bug.
+
+2.  **Platform Rendering and Build Issues:**
+    *   **Problem:** Platform outlines were not appearing correctly, instead looking like solid, rounded blobs.
+    *   **Investigation:** We found two causes:
+        1.  The `setPenRadius` in `StdDraw` was being interpreted as a large, screen-relative value, causing the rounded effect.
+        2.  More importantly, changes to `Obstacle.java` were not appearing because the project was not being properly recompiled.
+    *   **Resolution:** We fixed the rendering by switching to a two-rectangle drawing method (a large "outline" rectangle behind a smaller "fill" rectangle). We solved the build issue by manually deleting the `out/` directory and performing a full `Rebuild Project` in the IDE.
+
+3.  **Core Physics Engine Implemented (`Physics.java`):**
+    *   **Goal:** Move from a static world to a dynamic one.
+    *   **Implementation:** We created a physics engine from scratch with the following features:
+        *   **Gravity:** A constant downward force is applied to the player.
+        *   **Acceleration & Friction:** Player movement is now physics-based, with gradual acceleration and deceleration for a smoother feel.
+        *   **Jumping:** The player can only jump when on the ground (`onGround` flag).
+
+4.  **Robust Collision System (`Physics.java`):**
+    *   **Problem:** The initial collision logic failed when the player walked into a wall while on the ground.
+    *   **Investigation:** The logic incorrectly depended on the player having vertical velocity to check for collisions.
+    *   **Resolution:** We replaced the faulty logic with a more stable **Axis-Separated Collision Model**. The engine now resolves all horizontal movement and collisions first, then resolves all vertical movement and collisions second. This is a standard, reliable technique for platformers.
+
+5.  **Scalable Menu System (`Menu.java`, `Button.java`):**
+    *   **Goal:** Replace the console prompt with a graphical, user-friendly menu.
+    *   **Architecture:** We designed a robust, hierarchical menu system. `Start.java` manages the main application state (`MENU` or `IN_GAME`), while a dedicated `Menu.java` class manages its own internal states (e.g., `MAIN`, `WORLD_SELECTION`).
+    *   **Features:**
+        *   Created a reusable `Button` class to make the menu data-driven and easy to modify.
+        *   The menu **dynamically scans the `worldsave/` folder** and creates a list of clickable buttons for each `.yml` or `.yaml` file it finds.
+        *   Includes a fallback option to "Enter Custom Path...".
+        *   Implemented a click-debouncing mechanism to prevent a single mouse press from being registered as multiple clicks across different menu screens.
+
+## Current Project Status
+
+The project is now a functional mini-game engine with a proper menu-to-game flow.
+
+*   **`Start.java`:** A clean, high-level controller.
+*   **`Menu.java` / `Button.java`:** A fully functional and scalable menu system that can be easily expanded.
+*   **`Player.java`:** A physics-enabled character with robust input handling.
+*   **`Physics.java`:** A stable collision and physics engine.
+
+All major bugs identified during the session have been resolved.

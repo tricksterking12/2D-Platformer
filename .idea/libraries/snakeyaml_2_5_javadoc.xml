@@ -1,0 +1,10 @@
+<component name="libraryTable">
+  <library name="snakeyaml-2.5-javadoc">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/snakeyaml-2.5-javadoc.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+    <jarDirectory url="jar://$PROJECT_DIR$/snakeyaml-2.5-javadoc.jar!/" recursive="false" />
+  </library>
+</component>
