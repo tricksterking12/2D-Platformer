@@ -1,3 +1,4 @@
+import java.awt.*;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,50 +15,61 @@ public class World {
 
     //Entities
     public Player player;
-    private List<Obstacle> obstacles;
-    private List<Harm> hazards;
+    //Merged environment list (Obstacles + Hazards)
+    private List<GameObject> environment;
 
     //Services
     private YamlManager yamlManager;
     private Physics physicsEngine;
-    private Hud hud;
+    public static Hud hud;
 
-    public World() {
+    public World(int fps) {
 
         //Initialize lists
-        this.obstacles = new ArrayList<>();
-        this.hazards = new ArrayList<>();
+        this.environment = new ArrayList<>();
 
         //Initialize Player and Hud
-        this.player = new Player(0, 0);
-        this.hud = new Hud(player);
+        player = new Player(0, 0);
+        hud = new Hud(player, fps);
 
-        this.yamlManager = new YamlManager();
-        this.physicsEngine = new Physics();
+        //Initialize Services
+        yamlManager = new YamlManager();
+        physicsEngine = new Physics();
+
     }
 
     public void update() {
 
-        //run physics - this now also calls player.inputs() internally
-        physicsEngine.applyPhysics(player, obstacles);
+        //run physics - this handles solid collision
+        physicsEngine.applyPhysics(player, environment);
 
-        //Check for hazard collisions
-        for (Harm hazard : hazards) {
-            if (physicsEngine.checkHazardCollision(player, hazard)) {
-                player.takeDamage(hazard.damage());
+        //Check for hazard collisions (damage)
+        for (GameObject obj : environment) {
+            if (obj.getDamage() > 0) {
+                if (physicsEngine.checkHazardCollision(player, obj)) {
+                    player.takeDamage(obj.getDamage());
+                }
             }
         }
+
+        hud.update(player);
+
     }
 
     public void draw() {
 
-        //Obstacles
-        for (Obstacle obs : obstacles) {
-            obs.draw();
+        Color damageColor = new Color(255, 80, 80);
+
+        if (player.getImmunityCountDown() > 0) {
+            StdDraw.setPenColor(damageColor);
+            StdDraw.filledRectangle(0, 0, Start.xScale, Start.yScale);
         }
 
-        for (Harm hazard : hazards) {
-            hazard.draw();
+        player.lowerImmunityCount();
+
+        //Draw Environment
+        for (GameObject obj : environment) {
+            obj.draw();
         }
 
         player.draw();
@@ -68,8 +80,7 @@ public class World {
     public void loadLevel(String filePath) {
 
         //Clear World
-        obstacles.clear();
-        hazards.clear();
+        environment.clear();
 
         try {
 
@@ -83,14 +94,13 @@ public class World {
             description = data.metadata.get("description");
 
 
-            //process solids
-            for (ObstacleData obsData : data.obstacles) {
-                obstacles.add(new Obstacle(obsData.x, obsData.y, obsData.w, obsData.h, obsData.type));
-            }
-
-            //Process Hazards
-            for (ObstacleData hazardData : data.hazards) {
-               hazards.add(new Harm(hazardData.x, hazardData.y, hazardData.w, hazardData.h, hazardData.type));
+            //process environment
+            if (data.environment != null) {
+                for (ObstacleData obsData : data.environment) {
+                    GameObject obj = new GameObject(obsData.x, obsData.y, obsData.w, obsData.h, obsData.type);
+                    obj.setDamage(obsData.damage);
+                    environment.add(obj);
+                }
             }
 
             //set player start position
@@ -124,8 +134,6 @@ public class World {
     }
 
     public void saveLevel(String filePath, String levelName, String author) throws IOException {
-        //TODO: Get current data from player, obstacles, and hazards
-
         //Call the save method on the YamlManager
         yamlManager.save(this, filePath, levelName, author);
     }
@@ -146,12 +154,8 @@ public class World {
         return description;
     }
 
-    public List<Obstacle> getObstacles() {
-        return obstacles;
-    }
-
-    public List<Harm> getHazards() {
-        return hazards;
+    public List<GameObject> getEnvironment() {
+        return environment;
     }
 
     public void generateNewLevel() {

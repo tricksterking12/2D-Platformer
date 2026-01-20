@@ -25,7 +25,7 @@ public class YamlManager {
     public void save(World world, String filePath, String name, String author) throws IOException {
 
         //get current world data
-        LevelData dataToSave = new LevelData(name, author, world.getObstacles(), world.getHazards());
+        LevelData dataToSave = new LevelData(name, author, world.getEnvironment());
 
         //Write the file
         try (FileWriter writer = new FileWriter(new File(filePath))) {
@@ -54,10 +54,6 @@ public class YamlManager {
                     }
                     //look for .yml
                     if (file.isFile() && file.getName().toLowerCase().endsWith(".yml")) {
-                        fileNames.add(file.getName());
-                    }
-                    //look for .yaml
-                    if (file.isFile() && file.getName().toLowerCase().endsWith(".yaml")) {
                         fileNames.add(file.getName());
                     }
                 }

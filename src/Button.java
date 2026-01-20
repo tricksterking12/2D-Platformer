@@ -8,10 +8,18 @@ public class Button {
     private final Color buttonBackgroundColor = Color.LIGHT_GRAY;
     private final Color buttonOutlineColor = Color.DARK_GRAY;
     private final Color buttonTextColor = Color.BLACK;
+    private final type btnType;
+
+    public enum type{
+        Push,
+        Toggle,
+        Switch
+    }
 
     //Button Constructor
-    public Button (String text, double x, double y, double width, double height) {
+    public Button (String text, type type, double x, double y, double width, double height) {
         this.text = text;
+        this.btnType = type;
         this.bounds =new Rectangle2D.Double(x, y, width, height);
     }
 
@@ -40,5 +48,8 @@ public class Button {
         return text;
     }
 
+    public type getType () {
+        return btnType;
+    }
 
-}
+    }

@@ -1,11 +1,3 @@
-import com.sun.tools.javac.Main;
-
-import java.awt.*;
-import java.lang.Math;
-import java.util.List;
-import java.util.Scanner;
-
-
 public class Start {
 
     //Window info
@@ -16,13 +8,13 @@ public class Start {
 
     public enum GameState{
         MENU,
-        In_Game
+        IN_GAME,
+        DEAD
     }
 
     public static void main(String[] args) {
 
         //TODO:
-        //      call Player.harmed with arg of type
         //      World Gen
         //      Follow the player or make complicated single screen world
 
@@ -32,7 +24,6 @@ public class Start {
         yMax = (int)  (900 * 0.5);
         xScale = 100;
         yScale = 50;
-        final int FPS = 20;
 
         //make screen
         StdDraw.setCanvasSize(xMax, yMax);
@@ -44,12 +35,21 @@ public class Start {
         GameState currentState = GameState.MENU;
 
         //create world
-        World world = new World();
+        World world = new World(Config.FPS);
 
         //Create Menu
         Menu menu = new Menu();
 
-        //Game loop to run until state is dead
+        //Create audio
+        Audio audio = new Audio();
+
+        //load in all audio
+        audio.load("game_theme", "/data/audio/game.wav");
+        audio.load("menu_theme", "/data/audio/menu.wav");
+        audio.load("death_theme", "/data/audio/death.wav");
+
+
+        //Game loop
         while (true) {
 
             StdDraw.clear();
@@ -75,74 +75,38 @@ public class Start {
                     }
 
                     //set status to In game
-                    currentState = GameState.In_Game;
+                    currentState = GameState.IN_GAME;
                 }
             }
 
-            //otherwise draw world
-            else if (currentState == GameState.In_Game) {
+            //draw world
+            else if (currentState == GameState.IN_GAME) {
                 world.update();
                 world.draw();
             }
+
+            //death screen
+            else if (currentState == GameState.DEAD) {
+
+                menu.updateMenu(Menu.MenuState.DEATH_SCREEN);
+                menu.draw();
+
+            }
+
+            audio.updateState(currentState, menu.getCurrentMenuState());
 
             //Show Frame
             StdDraw.show();
 
             //Delay
-            StdDraw.pause(1000 / FPS);
-        }
+            StdDraw.pause(1000 / Config.FPS);
 
-/*
-
-        //Create Scanner For Inputs
-        Scanner In = new Scanner(System.in);
-
-        //prompt user for world and loop 5 errors allowed
-        for (int i = 0; i < 5; i++) {
-
-            System.out.format("""
-                    Would you like to load a world or generate a new one?
-                    (new / load):\t""");
-            String worldDecision = In.next();
-
-            boolean inputHandled = false;
-
-            if (worldDecision.equals("load")) {
-
-                //get World String
-                System.out.print("What is the world you want to play? ");
-                String worldFilePath = In.next();
-
-                try {
-                    //get world
-                    world.loadLevel(worldFilePath);
-                    inputHandled = true;
-                } catch (Exception e) {
-                    System.err.println("Failed to load level: " + e.getMessage());
-                }
-
-            } else if (worldDecision.equals("new")) {
-                //call world gen
-                world.generateNewLevel();
-                inputHandled = true;
-            } else {
-                //error bad input loop back
-                System.out.println("Bad input");
-            }
-            if (inputHandled) {
-                break;
+            //check if game over
+            if (!world.isRunning()) {
+                currentState = GameState.DEAD;
             }
         }
-
-        //Close Scanner
-        In.close();
-
-        //Out if closed due to errors
-        if (!world.isLevelLoaded()) {
-            System.out.println("Errored 5 times, quiting program");
-            System.exit(400);
-        }
-
-*/
     }
+
+
 }

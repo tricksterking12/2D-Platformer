@@ -1,6 +1,6 @@
 # Project: 2D Java Platformer - Session Summary
 
-This document summarizes the development progress, bug fixes, and architectural decisions made during our session.
+This document summarizes the development progress, bug fixes, and architectural decisions made during our sessions.
 
 ## Initial State
 The project started with a basic structure that could load a world file from the console and draw obstacles, but the player character was not visible. The primary goal was to diagnose the visibility issue and then build out core gameplay features.
@@ -40,13 +40,40 @@ The project started with a basic structure that could load a world file from the
         *   Includes a fallback option to "Enter Custom Path...".
         *   Implemented a click-debouncing mechanism to prevent a single mouse press from being registered as multiple clicks across different menu screens.
 
+## Refactoring & Cleanup (Session 2)
+
+We undertook a major refactoring effort to clean up technical debt and unify the entity management system.
+
+1.  **Unified Entity System (`GameObject`):**
+    *   **Change:** Merged separate `Obstacle` and `Harm` classes into a single `GameObject` class.
+    *   **Benefit:** Eliminated duplicated code for drawing and position management. This simplifies the creation of new entity types (e.g., blocks that are both solid and dangerous).
+    *   **Implementation:** `GameObject` now handles its own drawing style ("rectangle" vs "triangle") and contains a `damage` property.
+
+2.  **Simplified Physics & World Logic:**
+    *   **Change:** `World` and `Physics` now operate on a single `List<GameObject> environment` instead of maintaining separate lists for obstacles and hazards.
+    *   **Benefit:** Reduced complexity in the update loop and collision detection. The physics engine now iterates once for solids and `World.update()` iterates once for damage checks, but using a unified data structure.
+
+3.  **Unified Save File Format:**
+    *   **Change:** Updated `LevelData` and `YamlManager` to save and load a single `environment` list in the YAML files.
+    *   **Benefit:** Save files are cleaner and more flexible. We no longer need to decide if an object is an "obstacle" or "hazard" at the list level; properties define the behavior.
+    *   **Migration:** Converted `physics_tuning_world.yml` to the new format.
+
+4.  **Centralized Configuration:**
+    *   **Change:** Removed duplicate physics constants (GRAVITY, SPEED, etc.) from `Physics.java`.
+    *   **Benefit:** All game tuning is now located strictly in `Config.java`, preventing "magic number" drift between classes.
+
+5.  **Code Cleanup:**
+    *   Fixed a bug in `YamlManager` where it was checking for `.yaml` extensions twice.
+    *   Refactored `Menu.java` to use `YamlManager.listSaveFile()` instead of duplicating the directory scanning logic.
+
 ## Current Project Status
 
 The project is now a functional mini-game engine with a proper menu-to-game flow.
 
 *   **`Start.java`:** A clean, high-level controller.
-*   **`Menu.java` / `Button.java`:** A fully functional and scalable menu system that can be easily expanded.
+*   **`Menu.java` / `Button.java`:** A fully functional and scalable menu system.
 *   **`Player.java`:** A physics-enabled character with robust input handling.
-*   **`Physics.java`:** A stable collision and physics engine.
+*   **`Physics.java`:** A stable, unified collision and physics engine.
+*   **`GameObject.java`:** The single source of truth for all world entities.
 
 All major bugs identified during the session have been resolved.

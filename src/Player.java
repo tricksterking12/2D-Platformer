@@ -13,17 +13,22 @@ public class Player {
     public boolean onGround; // Public for easy access by Physics engine
 
     // Player state
-    private boolean alive;
+    private int health;
     private Color color;
+    private int lastDamageFrame = 0;
+    private int immunityFrames = Config.PLAYER_IMMUNITY_FRAMES;
+    private int immunityCountDown;
+    private boolean tookDamage = false;
+    private int maxHealth = Config.PLAYER_MAX_HEALTH;
 
     public Player(double x, double y) {
         // Constructor for a new player
         this.x = x;
         this.y = y;
-        this.radius = 3;
+        this.radius = Config.PLAYER_RADIUS;
         this.xVelocity = 0;
         this.yVelocity = 0;
-        this.alive = true;
+        this.health = maxHealth;
         this.color = Color.BLUE;
         this.onGround = false;
     }
@@ -58,9 +63,17 @@ public class Player {
         StdDraw.setPenColor(color);
         // Draw player relative to bottom-center coordinate
         StdDraw.filledSquare(this.x, this.y + this.radius, this.radius);
+
+        if(health <= 2) {
+            StdDraw.picture(x, y + 2.75, "data/assets/sadPlayer.png", 10, 10, 0);
+        } else {
+            StdDraw.picture(x, y + 2.75, "data/assets/happyPlayer.png", 10, 10, 0);
+        }
     }
 
-    // --- Getters and Setters for Physics Engine ---
+    public int getHealth() {
+        return health;
+    }
 
     public double getX() {
         return x;
@@ -99,7 +112,7 @@ public class Player {
     }
 
     public boolean isAlive() {
-        return alive;
+        return health >= 1;
     }
 
     public void setPos(int x, int y) {
@@ -108,6 +121,40 @@ public class Player {
     }
 
     public void takeDamage(int damage) {
-        //TODO: fix this
+
+        int frameCount = World.hud.getFrameCount();
+
+        if (lastDamageFrame + immunityFrames < frameCount) {
+            health = health - damage;
+            lastDamageFrame = frameCount;
+            tookDamage = true;
+        } else {
+            tookDamage = false;
+        }
+
+        if (tookDamage) {
+            immunityCountDown = immunityFrames;
+        }
+
+    }
+
+    public boolean getTookDamage() {
+        return tookDamage;
+    }
+
+    public int getImmunityCountDown() {
+        return immunityCountDown;
+    }
+
+    public void lowerImmunityCount() {
+
+        if (immunityCountDown > 0) {
+            immunityCountDown--;
+        }
+    }
+
+    public int getMaxHealth() {
+        return maxHealth;
     }
 }
+

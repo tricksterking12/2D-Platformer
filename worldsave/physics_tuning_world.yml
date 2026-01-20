@@ -7,13 +7,14 @@ metadata:
   startX: -90
   startY: -45
 
-obstacles:
+environment:
   # 1. Ground Platform (Across the entire bottom)
   - type: PLATFORM
     x: -100
     y: -50
     w: 200
     h: 5 # Total height of world is 100, so this block is from y=-50 to y=-45
+    damage: 0
 
   # 2. Test Platform (To test jumping/landing)
   - type: PLATFORM
@@ -21,6 +22,7 @@ obstacles:
     y: 0
     w: 50
     h: 5
+    damage: 0
   
   # 3. High Wall (To test collision resolution and max jump height)
   - type: PLATFORM
@@ -28,11 +30,12 @@ obstacles:
     y: -45
     w: 5
     h: 40
+    damage: 0
 
-hazards:
   # 4. Spike Pit (To test hazard collision)
   - type: SPIKE
     x: 70
     y: -45
     w: 20
     h: 5
+    damage: 1
