@@ -5,75 +5,66 @@ This document summarizes the development progress, bug fixes, and architectural 
 ## Initial State
 The project started with a basic structure that could load a world file from the console and draw obstacles, but the player character was not visible. The primary goal was to diagnose the visibility issue and then build out core gameplay features.
 
-## Key Accomplishments & Bug Fixes
+## Key Accomplishments & Bug Fixes (Session 1)
 
-1.  **Player Visibility Resolved:**
-    *   **Problem:** The player was not appearing on screen.
-    *   **Investigation:** We determined the `Player` object was being created and its `draw()` method was called, but the drawing color was never explicitly set. It was inheriting the `darkGray` color from the obstacle outlines, but a deeper issue was still at play.
-    *   **Resolution:** We fixed the `Player.draw()` method to always call `StdDraw.setPenColor()` before drawing, which solved the visibility bug.
-
-2.  **Platform Rendering and Build Issues:**
-    *   **Problem:** Platform outlines were not appearing correctly, instead looking like solid, rounded blobs.
-    *   **Investigation:** We found two causes:
-        1.  The `setPenRadius` in `StdDraw` was being interpreted as a large, screen-relative value, causing the rounded effect.
-        2.  More importantly, changes to `Obstacle.java` were not appearing because the project was not being properly recompiled.
-    *   **Resolution:** We fixed the rendering by switching to a two-rectangle drawing method (a large "outline" rectangle behind a smaller "fill" rectangle). We solved the build issue by manually deleting the `out/` directory and performing a full `Rebuild Project` in the IDE.
-
-3.  **Core Physics Engine Implemented (`Physics.java`):**
-    *   **Goal:** Move from a static world to a dynamic one.
-    *   **Implementation:** We created a physics engine from scratch with the following features:
-        *   **Gravity:** A constant downward force is applied to the player.
-        *   **Acceleration & Friction:** Player movement is now physics-based, with gradual acceleration and deceleration for a smoother feel.
-        *   **Jumping:** The player can only jump when on the ground (`onGround` flag).
-
-4.  **Robust Collision System (`Physics.java`):**
-    *   **Problem:** The initial collision logic failed when the player walked into a wall while on the ground.
-    *   **Investigation:** The logic incorrectly depended on the player having vertical velocity to check for collisions.
-    *   **Resolution:** We replaced the faulty logic with a more stable **Axis-Separated Collision Model**. The engine now resolves all horizontal movement and collisions first, then resolves all vertical movement and collisions second. This is a standard, reliable technique for platformers.
-
-5.  **Scalable Menu System (`Menu.java`, `Button.java`):**
-    *   **Goal:** Replace the console prompt with a graphical, user-friendly menu.
-    *   **Architecture:** We designed a robust, hierarchical menu system. `Start.java` manages the main application state (`MENU` or `IN_GAME`), while a dedicated `Menu.java` class manages its own internal states (e.g., `MAIN`, `WORLD_SELECTION`).
-    *   **Features:**
-        *   Created a reusable `Button` class to make the menu data-driven and easy to modify.
-        *   The menu **dynamically scans the `worldsave/` folder** and creates a list of clickable buttons for each `.yml` or `.yaml` file it finds.
-        *   Includes a fallback option to "Enter Custom Path...".
-        *   Implemented a click-debouncing mechanism to prevent a single mouse press from being registered as multiple clicks across different menu screens.
+1.  **Player Visibility Resolved:** Fixed the `Player.draw()` method to always set the pen color explicitly.
+2.  **Platform Rendering:** Fixed platform outlines by using a two-rectangle drawing method.
+3.  **Physics Engine:** Implemented gravity, acceleration, friction, and jumping.
+4.  **Collision System:** Implemented a robust Axis-Separated Collision Model.
+5.  **Menu System:** Designed a hierarchical menu system with a data-driven `Button` class.
 
 ## Refactoring & Cleanup (Session 2)
 
-We undertook a major refactoring effort to clean up technical debt and unify the entity management system.
+1.  **Unified Entity System (`GameObject`):** Merged `Obstacle` and `Harm` into a single `GameObject` class handling both visual styles and damage.
+2.  **Simplified Logic:** Refactored `World` and `Physics` to use a unified `environment` list.
+3.  **Unified Save Format:** Updated `LevelData` and `YamlManager` to use a single `environment` list in YAML files. Migrated `physics_tuning_world.yml`.
+4.  **Centralized Configuration:** Moved all physics and game constants into `Config.java`.
+5.  **Menu Refactoring:** Updated `Menu.java` to use `YamlManager` for file discovery.
 
-1.  **Unified Entity System (`GameObject`):**
-    *   **Change:** Merged separate `Obstacle` and `Harm` classes into a single `GameObject` class.
-    *   **Benefit:** Eliminated duplicated code for drawing and position management. This simplifies the creation of new entity types (e.g., blocks that are both solid and dangerous).
-    *   **Implementation:** `GameObject` now handles its own drawing style ("rectangle" vs "triangle") and contains a `damage` property.
+## Gameplay & UI Enhancements (Session 3)
 
-2.  **Simplified Physics & World Logic:**
-    *   **Change:** `World` and `Physics` now operate on a single `List<GameObject> environment` instead of maintaining separate lists for obstacles and hazards.
-    *   **Benefit:** Reduced complexity in the update loop and collision detection. The physics engine now iterates once for solids and `World.update()` iterates once for damage checks, but using a unified data structure.
+1.  **Player-Following Camera:**
+    *   **Implementation:** Modified `World.draw()` to dynamically adjust `StdDraw` scales based on the player's position.
+    *   **Framing:** The camera is offset vertically to place the player at ~40% screen height, showing more of the sky and providing a better sense of verticality.
+    *   **HUD Rendering:** Implemented a "Screen Space" rendering pass for the HUD by resetting scales before drawing UI elements, ensuring they remain fixed on the screen.
 
-3.  **Unified Save File Format:**
-    *   **Change:** Updated `LevelData` and `YamlManager` to save and load a single `environment` list in the YAML files.
-    *   **Benefit:** Save files are cleaner and more flexible. We no longer need to decide if an object is an "obstacle" or "hazard" at the list level; properties define the behavior.
-    *   **Migration:** Converted `physics_tuning_world.yml` to the new format.
+2.  **Settings Page & Display Management:**
+    *   **DisplayManager:** Created a new utility class to handle window resizing and fullscreen toggling. It manages the underlying `JFrame` properties (undecorated, maximized) without modifying the provided `StdDraw` library.
+    *   **Fullscreen Toggle:** Implemented a functional toggle in the Settings menu that switches between windowed and borderless fullscreen modes.
+    *   **Volume Control:** Added a custom `Slider` class. Integrated global volume control (0-100%) into the `Audio` system using decibel conversion.
+    *   **Responsive UI:** Ensured that coordinate scales are restored after resolution changes, keeping buttons functional and UI elements correctly scaled.
 
-4.  **Centralized Configuration:**
-    *   **Change:** Removed duplicate physics constants (GRAVITY, SPEED, etc.) from `Physics.java`.
-    *   **Benefit:** All game tuning is now located strictly in `Config.java`, preventing "magic number" drift between classes.
+3.  **World Enhancements:**
+    *   **Ground Visuals:** Updated `physics_tuning_world.yml` ground platforms to extend deep below the screen, preventing the "floating platform" look during camera movement.
 
-5.  **Code Cleanup:**
-    *   Fixed a bug in `YamlManager` where it was checking for `.yaml` extensions twice.
-    *   Refactored `Menu.java` to use `YamlManager.listSaveFile()` instead of duplicating the directory scanning logic.
+## Physics, Interactions, and Graphics Overhaul (Session 4)
+
+1.  **Enhanced Interaction System:**
+    *   Refactored the collision loop in `World.java` to support non-solid objects.
+    *   Implemented **Coin Collection**: Players can now collect coins which are then removed from the world list using an `Iterator`.
+    *   Fixed a bug where Goals were triggered instantly; they now require a physical collision check.
+
+2.  **Advanced Physics:**
+    *   **Wall Jumping & Sliding:** Implemented vertical surface detection. Players can now slide down walls (with capped speed) and perform "kicks" off walls to reach higher areas.
+    *   **World Boundaries:** Added support for `bounds` in YAML metadata. If a player leaves the defined playable area (e.g., falling into a bottomless pit), they instantly die.
+    *   **Dynamic Game Loop:** Replaced fixed pauses with a delta-time calculation to stabilize FPS and prevent lag during complex rendering.
+
+3.  **Graphics & Rendering Engine:**
+    *   **Sprite & Tiling Support:** Updated `GameObject.java` to support `.png` textures.
+    *   **Texture Tiling:** Implemented a tiling system for platforms so textures repeat naturally instead of stretching.
+    *   **Clipping System:** Modified the `StdDraw` library to include `setClip` and `resetClip`. This prevents textures from "squishing" on platforms smaller than the tile size by cutting them off at the edges.
+    *   **HUD Visuals:** Added an "Outline/Shadow" system to HUD text and established a `BOOK_LIGHT_BLUE` sky background to ensure high contrast and readability.
+    *   **Image Caching:** Implemented an internal cache in `StdDraw.java` to prevent redundant file loading, massively improving performance during texture tiling and reducing input lag.
+    *   **Low Graphics Mode:** Added a toggleable mode that bypasses texture rendering in favor of fast primitives for lower-end systems.
 
 ## Current Project Status
 
-The project is now a functional mini-game engine with a proper menu-to-game flow.
+The project has evolved into a robust 2D platforming engine.
 
-*   **`Start.java`:** A clean, high-level controller.
-*   **`Menu.java` / `Button.java`:** A fully functional and scalable menu system.
-*   **`Player.java`:** A physics-enabled character with robust input handling.
-*   **`Physics.java`:** A stable, unified collision and physics engine.
-*   **`GameObject.java`:** The single source of truth for all world entities.
+*   **`StdDraw.java` (Modified):** Now supports hardware-level clipping for advanced rendering.
+*   **`Physics.java`:** Handles complex horizontal/vertical collisions, wall-sliding, and jumping.
+*   **`GameObject.java`:** Handles tiled texturing, interactions, and primitive fallbacks.
+*   **`Hud.java`:** Displays real-time FPS, time, health, and coin count with a shadow-outline for visibility.
+*   **`physics_stress_test.yml`:** A massive test level containing a "Wall Jump Chimney" and strict world boundaries.
 
-All major bugs identified during the session have been resolved.
+The engine is now fully ready for content creation and advanced level design.

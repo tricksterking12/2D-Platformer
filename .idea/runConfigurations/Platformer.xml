@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Platformer" type="Application" factoryName="Application">
-    <option name="MAIN_CLASS_NAME" value="Start" />
+    <option name="MAIN_CLASS_NAME" value="DesktopLauncher" />
     <module name="Platformer" />
     <method v="2">
       <option name="Make" enabled="true" />

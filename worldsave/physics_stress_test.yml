@@ -1,0 +1,239 @@
+metadata:
+  name: Physics Stress Test Gauntlet
+  author: Gemini
+  date: 2026-01-21
+  description: A large, challenging level designed to stress test collision detection, jump arcs, and edge cases.
+  startX: -90
+  startY: -45
+  boundsX: -500
+  boundsY: -700
+  boundsW: 2500
+  boundsH: 2000
+
+environment:
+  # --- SECTION 1: The Base Floor (Safe Start) ---
+  # Deep ground to look solid
+  - type: PLATFORM
+    x: -150
+    y: -545
+    w: 300
+    h: 500
+    damage: 0
+
+  # --- SECTION 2: The Staircase (Precision Jumping) ---
+  # Stair 1
+  - type: PLATFORM
+    x: 60
+    y: -30
+    w: 20
+    h: 5
+    damage: 0
+  # Stair 2
+  - type: PLATFORM
+    x: 100
+    y: -10
+    w: 20
+    h: 5
+    damage: 0
+  # Stair 3
+  - type: PLATFORM
+    x: 140
+    y: 10
+    w: 20
+    h: 5
+    damage: 0
+  # Stair 4 (High jump)
+  - type: PLATFORM
+    x: 180
+    y: 40
+    w: 20
+    h: 5
+    damage: 0
+
+  # --- SECTION 3: The Spike Pit (Long Jump Test) ---
+  # A lower floor filled with spikes
+  - type: PLATFORM
+    x: 220
+    y: -545
+    w: 300
+    h: 500
+    damage: 0
+
+  # Spikes lining the pit
+  - type: SPIKE
+    x: 250
+    y: -45
+    w: 10
+    h: 10
+    damage: 1
+  - type: SPIKE
+    x: 270
+    y: -45
+    w: 10
+    h: 10
+    damage: 1
+  - type: SPIKE
+    x: 290
+    y: -45
+    w: 10
+    h: 10
+    damage: 1
+  - type: SPIKE
+    x: 310
+    y: -45
+    w: 10
+    h: 10
+    damage: 1
+  - type: SPIKE
+    x: 330
+    y: -45
+    w: 10
+    h: 10
+    damage: 1
+  - type: SPIKE
+    x: 350
+    y: -45
+    w: 10
+    h: 10
+    damage: 1
+
+  # Safety island in the middle of spikes
+  - type: PLATFORM
+    x: 300
+    y: -20
+    w: 10
+    h: 5
+    damage: 0
+
+  # --- SECTION 4: The Vertical Squeeze (Collision Width Test) ---
+  # Floor continues
+  - type: PLATFORM
+    x: 520
+    y: -545
+    w: 300
+    h: 500
+    damage: 0
+
+  # --- SECTION 4.5: The Wall Jump Chimney ---
+  - type: PLATFORM
+    x: 700
+    y: -45
+    w: 5
+    h: 150
+    damage: 0
+  - type: PLATFORM
+    x: 720
+    y: -45
+    w: 5
+    h: 150
+    damage: 0
+  - type: PLATFORM
+    x: 700
+    y: 105
+    w: 25
+    h: 5
+    damage: 0
+
+  # Tall pillars you have to jump between
+  - type: PLATFORM
+    x: 550
+    y: -45
+    w: 20
+    h: 100
+    damage: 0
+  
+  - type: PLATFORM
+    x: 600
+    y: -45
+    w: 20
+    h: 120
+    damage: 0
+
+  - type: PLATFORM
+    x: 650
+    y: -45
+    w: 20
+    h: 80
+    damage: 0
+
+  # Floating platforms between pillars
+  - type: PLATFORM
+    x: 580
+    y: 0
+    w: 10
+    h: 2
+    damage: 0
+  - type: PLATFORM
+    x: 630
+    y: 20
+    w: 10
+    h: 2
+    damage: 0
+
+  # --- SECTION 5: Floating Islands (Air Control) ---
+  # No floor here! Don't fall.
+  
+  - type: PLATFORM
+    x: 850
+    y: -20
+    w: 40
+    h: 10
+    damage: 0
+
+  - type: PLATFORM
+    x: 950
+    y: 10
+    w: 40
+    h: 10
+    damage: 0
+
+  - type: PLATFORM
+    x: 1050
+    y: -30
+    w: 20
+    h: 5
+    damage: 0
+
+  # Ceiling Spikes on an island (Head collision test)
+  - type: PLATFORM
+    x: 1100
+    y: 20
+    w: 60
+    h: 5
+    damage: 0
+  - type: SPIKE
+    x: 1110
+    y: 10
+    w: 10
+    h: 10
+    damage: 1
+  - type: SPIKE
+    x: 1130
+    y: 10
+    w: 10
+    h: 10
+    damage: 1
+
+  # --- SECTION 6: The Final Stretch ---
+  - type: PLATFORM
+    x: 1200
+    y: -545
+    w: 400
+    h: 500
+    damage: 0
+
+  # A wall you have to jump over
+  - type: PLATFORM
+    x: 1300
+    y: -45
+    w: 10
+    h: 60
+    damage: 0
+
+  # The Goal
+  - type: GOAL
+    x: 1450
+    y: -45
+    w: 20
+    h: 40
+    damage: 0

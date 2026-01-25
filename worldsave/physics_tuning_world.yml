@@ -8,12 +8,12 @@ metadata:
   startY: -45
 
 environment:
-  # 1. Ground Platform (Across the entire bottom)
+  # 1. Ground Platform (Deep ground to prevent "floating" look)
   - type: PLATFORM
     x: -100
-    y: -50
+    y: -545
     w: 200
-    h: 5 # Total height of world is 100, so this block is from y=-50 to y=-45
+    h: 500 # Extends from y=-545 to y=-45 (original top surface)
     damage: 0
 
   # 2. Test Platform (To test jumping/landing)
