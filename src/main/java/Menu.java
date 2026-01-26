@@ -1,12 +1,11 @@
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector3;
-import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,50 +33,47 @@ public class Menu {
     private MenuState currentMenuState = MenuState.MAIN;
 
     public Menu() {
-        // UI Virtual resolution: 1280x720 for sharper text
-        uiViewport = new FitViewport(1280, 720);
+        uiViewport = new ScreenViewport();
         
         font = new BitmapFont();
-        // Improve font quality
-        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        font.getData().setScale(1.5f);
+        font.getRegion().getTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
         mainScreenBtn = new ArrayList<>();
         settingsScreenBtn = new ArrayList<>();
         deathScreenBtn = new ArrayList<>();
 
-        // Logic units (1280x720) - Coordinates centered at 0,0
-        float btnW = 400, btnH = 80;
-        mainScreenBtn.add(new Button("Load World", Button.type.Push, -200, 100, btnW, btnH));
-        mainScreenBtn.add(new Button("New World", Button.type.Push, -200, 0, btnW, btnH));
-        mainScreenBtn.add(new Button("Settings", Button.type.Push, -200, -100, btnW, btnH));
-        mainScreenBtn.add(new Button("Exit", Button.type.Push, -200, -200, btnW, btnH));
+        // Logic coordinates based on 200x100
+        float btnW = 80, btnH = 15;
+        mainScreenBtn.add(new Button("Load World", Button.type.Push, -40, 15, btnW, btnH));
+        mainScreenBtn.add(new Button("New World", Button.type.Push, -40, -5, btnW, btnH));
+        mainScreenBtn.add(new Button("Settings", Button.type.Push, -40, -25, btnW, btnH));
+        mainScreenBtn.add(new Button("Exit", Button.type.Push, -40, -45, btnW, btnH));
 
-        Button settingsFullScreen = new Button("Fullscreen", Button.type.Toggle, -200, 120, 180, 80);
+        Button settingsFullScreen = new Button("Fullscreen", Button.type.Toggle, -40, 20, 35, 15);
         settingsFullScreen.setActive(Config.FULLSCREEN);
-        Button settingsLowGraphics = new Button("Low Graphics", Button.type.Toggle, 20, 120, 180, 80);
+        Button settingsLowGraphics = new Button("Low Graphics", Button.type.Toggle, 5, 20, 35, 15);
         settingsLowGraphics.setActive(Config.LOW_GRAPHICS);
         settingsScreenBtn.add(settingsFullScreen);
         settingsScreenBtn.add(settingsLowGraphics);
-        settingsScreenBtn.add(new Button("Back", Button.type.Push, -200, -200, 400, 80));
+        settingsScreenBtn.add(new Button("Back", Button.type.Push, -40, -40, 80, 15));
         
-        volumeSlider = new Slider(20, 0, 180, 30, Config.VOLUME);
+        volumeSlider = new Slider(5, 0, 35, 5, Config.VOLUME);
         
-        deathScreenBtn.add(new Button("Restart", Button.type.Push, -200, 0, 400, 80));
-        deathScreenBtn.add(new Button("Exit", Button.type.Push, -200, -200, 400, 80));
+        deathScreenBtn.add(new Button("Restart", Button.type.Push, -40, 0, 80, 15));
+        deathScreenBtn.add(new Button("Exit", Button.type.Push, -40, -40, 80, 15));
 
         this.worldSelectionBtn = new ArrayList<>();
         YamlManager yamlManager = new YamlManager();
         List<String> worldFiles = yamlManager.listSaveFile("worldsave");
-        float buttonY = 140, spacing = 48;
+        float buttonY = 35, spacing = 12;
 
         if (worldFiles != null) {
             for (int i = 0; i < worldFiles.size(); i++) {
-                worldSelectionBtn.add(new Button(worldFiles.get(i), Button.type.Push, -240, buttonY - i * spacing, 480, 40));
+                worldSelectionBtn.add(new Button(worldFiles.get(i), Button.type.Push, -60, buttonY - i * spacing, 120, 10));
             }
         }
-        worldSelectionBtn.add(new Button("Enter Custom Path: ", Button.type.Push, -240, buttonY - worldSelectionBtn.size() * spacing, 480, 40));
-        worldSelectionBtn.add(new Button("Back", Button.type.Push, -240, buttonY - (worldSelectionBtn.size() + 1) * spacing, 480, 40));
+        worldSelectionBtn.add(new Button("Enter Custom Path: ", Button.type.Push, -60, buttonY - worldSelectionBtn.size() * spacing, 120, 10));
+        worldSelectionBtn.add(new Button("Back", Button.type.Push, -60, buttonY - (worldSelectionBtn.size() + 1) * spacing, 120, 10));
     }
     
     public void setAudio(Audio audio) { this.audioController = audio; }
@@ -86,14 +82,15 @@ public class Menu {
         boolean isMousePressed = Gdx.input.isTouched();
         boolean isMouseClicked = isMousePressed && !mousePressLastFrame;
         
-        Vector3 mousePos = new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
-        uiViewport.unproject(mousePos);
+        // Convert screen mouse to virtual 200x100 coordinates
+        float mx = (Gdx.input.getX() - (Gdx.graphics.getWidth() / 2f)) / (Gdx.graphics.getWidth() / 200f);
+        float my = ((Gdx.graphics.getHeight() - Gdx.input.getY()) - (Gdx.graphics.getHeight() / 2f)) / (Gdx.graphics.getHeight() / 100f);
 
         switch (currentMenuState) {
-            case MAIN -> updateMain(isMouseClicked, mousePos.x, mousePos.y);
-            case WORLD_SELECTION -> updateWorldSelection(isMouseClicked, mousePos.x, mousePos.y);
-            case SETTINGS -> updateSettings(isMouseClicked, isMousePressed, mousePos.x, mousePos.y);
-            case DEATH_SCREEN -> updateDeathScreen(isMouseClicked, mousePos.x, mousePos.y);
+            case MAIN -> updateMain(isMouseClicked, mx, my);
+            case WORLD_SELECTION -> updateWorldSelection(isMouseClicked, mx, my);
+            case SETTINGS -> updateSettings(isMouseClicked, isMousePressed, mx, my);
+            case DEATH_SCREEN -> updateDeathScreen(isMouseClicked, mx, my);
         }
         this.mousePressLastFrame = isMousePressed;
     }
@@ -102,6 +99,12 @@ public class Menu {
         uiViewport.apply();
         batch.setProjectionMatrix(uiViewport.getCamera().combined);
         shapeRenderer.setProjectionMatrix(uiViewport.getCamera().combined);
+
+        float sw = Gdx.graphics.getWidth(), sh = Gdx.graphics.getHeight();
+        float sx = sw / 200f, sy = sh / 100f;
+        float ox = sw / 2f, oy = sh / 2f;
+        
+        font.getData().setScale(sh / 600f);
 
         List<Button> currentButtons = switch (currentMenuState) {
             case MAIN -> mainScreenBtn;
@@ -115,21 +118,23 @@ public class Menu {
             shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
             for (Button b : currentButtons) {
                 shapeRenderer.setColor(b.isActive() ? Color.GREEN : Color.LIGHT_GRAY);
-                shapeRenderer.rect(b.getX(), b.getY(), b.getWidth(), b.getHeight());
+                shapeRenderer.rect(b.getX() * sx + ox, b.getY() * sy + oy, b.getWidth() * sx, b.getHeight() * sy);
             }
             if (currentMenuState == MenuState.SETTINGS) {
                 shapeRenderer.setColor(Color.GRAY);
-                shapeRenderer.rect(volumeSlider.getX(), volumeSlider.getY() + (volumeSlider.getHeight() / 4), volumeSlider.getWidth(), volumeSlider.getHeight() / 2);
+                shapeRenderer.rect(volumeSlider.getX() * sx + ox, volumeSlider.getY() * sy + oy + (volumeSlider.getHeight() * sy / 4), volumeSlider.getWidth() * sx, volumeSlider.getHeight() * sy / 2);
                 shapeRenderer.setColor(Color.DARK_GRAY);
-                shapeRenderer.circle(volumeSlider.getX() + (volumeSlider.getValue() * volumeSlider.getWidth()), volumeSlider.getY() + (volumeSlider.getHeight() / 2), volumeSlider.getHeight());
+                shapeRenderer.circle(volumeSlider.getX() * sx + ox + (volumeSlider.getValue() * volumeSlider.getWidth() * sx), volumeSlider.getY() * sy + oy + (volumeSlider.getHeight() * sy / 2), volumeSlider.getHeight() * sy);
             }
             shapeRenderer.end();
 
             batch.begin();
-            for (Button b : currentButtons) b.drawText(batch, font, b.getX(), b.getY(), b.getWidth(), b.getHeight());
+            for (Button b : currentButtons) {
+                b.drawText(batch, font, b.getX() * sx + ox, b.getY() * sy + oy, b.getWidth() * sx, b.getHeight() * sy);
+            }
             if (currentMenuState == MenuState.SETTINGS) {
                 font.setColor(Color.BLACK);
-                font.draw(batch, String.format("%.0f%%", volumeSlider.getValue() * 100), volumeSlider.getX() + volumeSlider.getWidth() + 10, volumeSlider.getY() + volumeSlider.getHeight());
+                font.draw(batch, String.format("%.0f%%", volumeSlider.getValue() * 100), volumeSlider.getX() * sx + ox + volumeSlider.getWidth() * sx + 10, volumeSlider.getY() * sy + oy + volumeSlider.getHeight() * sy);
             }
             batch.end();
         }
@@ -176,7 +181,7 @@ public class Menu {
         }
     }
 
-    public void resize(int w, int h) { uiViewport.update(w, h); }
+    public void resize(int w, int h) { uiViewport.update(w, h, true); }
     public void updateMenu(MenuState s) { currentMenuState = s; }
     public boolean isFinished() { return resultPath != null; }
     public String getResult() { return resultPath; }

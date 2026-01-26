@@ -5,7 +5,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.utils.Disposable;
-import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
 public class Hud implements Disposable {
@@ -22,28 +22,24 @@ public class Hud implements Disposable {
     private Viewport uiViewport;
 
     public Hud() {
-        uiViewport = new FitViewport(800, 450);
+        uiViewport = new ScreenViewport();
         
-        // Check if the font file exists before creating the generator to prevent crash
         if (Gdx.files.internal("data/assets/pixelFont.ttf").exists()) {
             FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("data/assets/pixelFont.ttf"));
             FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
-            parameter.size = 48; // Higher resolution for generation
+            parameter.size = 48;
             parameter.color = Color.WHITE;
             parameter.borderWidth = 2;
             parameter.borderColor = Color.BLACK;
-            // Use Linear filtering for the generated font to ensure it's crisp
             parameter.magFilter = Texture.TextureFilter.Linear;
             parameter.minFilter = Texture.TextureFilter.Linear;
             font = generator.generateFont(parameter);
-            font.getData().setScale(0.5f); // Scale back down for layout consistency
             generator.dispose();
+            font.getData().setScale(0.5f);
         } else {
-            // Fallback to default font with better filtering
             font = new BitmapFont();
-            font.getRegion().getTexture().setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+            font.getRegion().getTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
             font.getData().setScale(1.5f);
-            System.err.println("Warning: data/assets/pixelFont.ttf not found. Falling back to default font.");
         }
 
         fullHeart = new Texture("data/assets/fullRedHeart.png");
@@ -62,15 +58,21 @@ public class Hud implements Disposable {
         uiViewport.apply();
         batch.setProjectionMatrix(uiViewport.getCamera().combined);
 
-        font.draw(batch, "Time: " + (int)currentTime, 650, 430);
-        font.draw(batch, String.format("FPS: %.1f", actualFps), 650, 390);
-        font.draw(batch, "Coins: " + player.getCoins(), 350, 430);
+        // UI Scale based on 200x100 units
+        float screenW = Gdx.graphics.getWidth();
+        float screenH = Gdx.graphics.getHeight();
+        float uiScale = screenH / 200f; 
 
-        float heartSize = 30;
+        // Draw text
+        font.draw(batch, "Time: " + (int)currentTime, screenW - (300 * uiScale), screenH - (20 * uiScale));
+        font.draw(batch, String.format("FPS: %.1f", actualFps), screenW - (300 * uiScale), screenH - (60 * uiScale));
+        font.draw(batch, "Coins: " + player.getCoins(), (screenW / 2f) - (100 * uiScale), screenH - (20 * uiScale));
+
+        // Draw Hearts
+        float heartSize = 30 * uiScale;
         for (int i = 0; i < maxHealth; i++) {
             Texture texture = (i < playerHealth) ? fullHeart : emptyHeart;
-            // Align hearts to top-left correctly
-            batch.draw(texture, 20 + (i * (heartSize + 5)), 400, heartSize, heartSize);
+            batch.draw(texture, 20 * uiScale + (i * (heartSize + 10 * uiScale)), screenH - (heartSize + 20 * uiScale), heartSize, heartSize);
         }
     }
 

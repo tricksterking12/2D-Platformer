@@ -1,6 +1,7 @@
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.utils.viewport.Viewport;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Iterator;
@@ -15,12 +16,14 @@ public class World {
     private List<GameObject> environment;
     private Physics physicsEngine;
     private OrthographicCamera camera;
+    private Viewport viewport;
 
-    public World(com.badlogic.gdx.graphics.Camera camera) {
+    public World(Viewport viewport) {
         this.environment = new ArrayList<>();
         this.player = new Player(0, 0);
         this.physicsEngine = new Physics();
-        this.camera = (OrthographicCamera) camera;
+        this.viewport = viewport;
+        this.camera = (OrthographicCamera) viewport.getCamera();
     }
 
     public void update() {
@@ -48,6 +51,7 @@ public class World {
     }
 
     public void draw(SpriteBatch batch, ShapeRenderer shapeRenderer) {
+        viewport.apply();
         batch.setProjectionMatrix(camera.combined);
         shapeRenderer.setProjectionMatrix(camera.combined);
         

@@ -19,11 +19,11 @@ public final class Config {
     /**
      * Downward acceleration applied to the player each frame.
      */
-    public static final double GRAVITY = -0.0375;
+    public static final double GRAVITY = -0.07;
     /**
      * The maximum horizontal speed the player can reach.
      */
-    public static final double MAX_HORIZONTAL_SPEED = 0.625;
+    public static final double MAX_HORIZONTAL_SPEED = 1.2;
     /**
      * The value added to the player's horizontal velocity each frame when moving.
      */
@@ -35,7 +35,7 @@ public final class Config {
     /**
      * The initial upward velocity applied to the player when they jump.
      */
-    public static final double JUMP_STRENGTH = 1.25;
+    public static final double JUMP_STRENGTH = 2.25;
     /**
      * If the absolute value of the player's velocity is below this, it will be snapped to 0.
      */
@@ -43,11 +43,11 @@ public final class Config {
     /**
      * The horizontal force applied when wall jumping.
      */
-    public static final double WALL_JUMP_FORCE_X = 0.5;
+    public static final double WALL_JUMP_FORCE_X = 1.25;
     /**
      * The vertical force applied when wall jumping.
      */
-    public static final double WALL_JUMP_FORCE_Y = 1.25;
+    public static final double WALL_JUMP_FORCE_Y = 2.25;
     /**
      * Max downward speed when sliding down a wall.
      */
@@ -60,11 +60,11 @@ public final class Config {
     /**
      * The radius of the player's collision and drawing shape.
      */
-    public static final double PLAYER_RADIUS = 4.0;
+    public static final double PLAYER_RADIUS = 5.0;
     /**
      * The player's maximum health.
      */
-    public static final int PLAYER_MAX_HEALTH = 5;
+    public static final int PLAYER_MAX_HEALTH = 3;
     /**
      * The number of frames the player is immune after taking damage. (1.0 * FPS = 1 second)
      */

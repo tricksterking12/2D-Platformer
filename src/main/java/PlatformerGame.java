@@ -29,9 +29,9 @@ public class PlatformerGame extends ApplicationAdapter {
         batch = new SpriteBatch();
         shapeRenderer = new ShapeRenderer();
         shapeRenderer.setAutoShapeType(true);
-        viewport = new FitViewport(500, 250); // Massive zoom out
+        viewport = new FitViewport(400, 200); // Balanced world zoom
         
-        world = new World(viewport.getCamera());
+        world = new World(viewport);
         menu = new Menu();
         hud = new Hud();
         audio = new Audio();
